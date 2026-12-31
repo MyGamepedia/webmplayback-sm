@@ -1,0 +1,14 @@
+/build/
+/objdir/
+/dist/
+.vs/
+__pycache__/
+*.obj
+*.pdb
+*.smx
+*.dll
+*.lib
+*.so
+*.exe
+*.o
+*.zip

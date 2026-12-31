@@ -1,0 +1,25 @@
+# vim: set ts=8 sts=2 sw=2 tw=99 et ft=python:
+import os
+
+builder.SetBuildFolder('package')
+folders = {}
+for folder in [
+    'addons/sourcemod/extensions',
+    'addons/sourcemod/scripting',
+    'addons/sourcemod/scripting/include',
+    'addons/sourcemod/copyrights/webmplayer',
+]:
+  folders[folder] = builder.AddFolder(os.path.normpath(folder))
+
+def Copy(src, dest):
+  builder.AddCopy(os.path.join(builder.sourcePath, src), folders[dest])
+
+Copy('scripting/include/webmplayer.inc', 'addons/sourcemod/scripting/include')
+Copy('scripting/webmplayer_test.sp', 'addons/sourcemod/scripting')
+for notice in ('libvpx.LICENSE.txt', 'video_services/LICENSE.md', 'video_services/thirdpartylegalnotices.txt'):
+  Copy('third_party/' + notice, 'addons/sourcemod/copyrights/webmplayer')
+
+Copy('build/windows-deps/vpx.dll', 'addons/sourcemod/extensions')
+
+for cxx_task in Extension.extensions:
+  builder.AddCopy(cxx_task.binary, folders['addons/sourcemod/extensions'])

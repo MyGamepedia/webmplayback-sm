@@ -1,0 +1,51 @@
+# vim: set sts=2 ts=8 sw=2 tw=99 et ft=python:
+import os
+
+projectName = 'webmplayer'
+codec_inc = os.path.join(builder.sourcePath, 'third_party')
+codec_lib = os.path.join(builder.sourcePath, 'build', 'windows-deps')
+for filename in ('ogg.lib', 'opus.lib', 'vorbis.lib', 'vpx.dll'):
+  if not os.path.isfile(os.path.join(codec_lib, filename)):
+    raise Exception('Missing x86 dependency: build/windows-deps/' + filename)
+
+sdk_root = Extension.sdks['bms']['path']
+
+project = builder.LibraryProject(projectName)
+project.sources += [
+  os.path.join(Extension.sm_root, 'public', 'smsdk_ext.cpp'),
+  'Extension/extension.cpp',
+  'Extension/natives.cpp',
+  'Extension/webm_material.cpp',
+  'Extension/webm_reader.cpp',
+  'Extension/audio_decoder.cpp',
+  'Extension/pcm_audio_trimmer.cpp',
+  'Extension/pcm_speed_resampler.cpp',
+  'Extension/vpx_runtime.cpp',
+  'Extension/vpx_decoder_runtime.cpp',
+  'Extension/WebMDemuxer.cpp',
+  os.path.join(codec_inc, 'libwebm', 'mkvparser', 'mkvparser.cc'),
+  os.path.join(sdk_root, 'public', 'materialsystem', 'MaterialSystemUtil.cpp'),
+]
+
+for sdk_name in Extension.sdks:
+  sdk = Extension.sdks[sdk_name]
+  if sdk['name'] != 'bms':
+    continue
+
+  for cxx in builder.targets:
+    if cxx.target.platform != 'windows' or cxx.target.arch != 'x86':
+      continue
+
+    binary = Extension.HL2ExtConfig(project, builder, cxx,
+                                    projectName + '.ext.' + sdk['extension'], sdk)
+    binary.compiler.defines += ['NOMINMAX', 'PROTECTED_THINGS_DISABLE']
+    binary.compiler.cxxincludes += [os.path.join(builder.sourcePath, 'Extension'), codec_inc,
+                                    os.path.join(codec_inc, 'libwebm')]
+    binary.compiler.postlink += [
+      os.path.join(codec_lib, 'ogg.lib'),
+      os.path.join(codec_lib, 'opus.lib'),
+      os.path.join(codec_lib, 'vorbis.lib'),
+      'dsound.lib',
+    ]
+
+Extension.extensions += builder.Add(project)
