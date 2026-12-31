@@ -1,6 +1,6 @@
-# webmplayer
+# SourceMod Webm Playback
 
-`webmplayer` is a SourceMod extension for Windows x86 and native Linux x86 Black
+`SourceMod Webm Playback` is a SourceMod extension for Windows x86 and native Linux x86 Black
 Mesa client/listen-server processes. It refuses to load on a dedicated server. The extension adds
 a separate WebM playback path and does not replace or hook the game's original
 `IVideoServices002`/Bink implementation.
